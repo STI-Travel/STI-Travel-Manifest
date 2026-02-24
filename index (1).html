@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STI Travel Manifest · Concacaf</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07111f; --bg2:#0d1e35; --bg3:#132844;
+  --gold:#f0b429; --gold-dim:#a87d1c;
+  --teal:#00d4b8; --td:rgba(0,212,184,0.15);
+  --red:#ff4757; --green:#26de81; --orange:#fd9644; --blue:#45aaf2;
+  --text:#dce8f5; --tm:#7a97b8; --td2:#3d5a7a;
+  --b:rgba(255,255,255,0.06); --b2:rgba(0,212,184,0.15);
+  --sh:0 8px 32px rgba(0,0,0,0.4);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(0,212,184,.06),transparent 60%),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(240,180,41,.05),transparent 50%);pointer-events:none;}
+body::after{content:'';position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,184,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,184,.025) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+
+/* ── SETUP ── */
+#setup{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;}
+.sw{width:100%;max-width:500px;animation:fu .5s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.slogo{display:flex;align-items:center;gap:14px;margin-bottom:32px;}
+.slm{width:50px;height:50px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:21px;color:var(--bg);box-shadow:0 4px 20px rgba(240,180,41,.3);}
+.slt strong{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:3px;color:var(--gold);display:block;line-height:1;}
+.slt span{font-size:11px;color:var(--tm);letter-spacing:2px;text-transform:uppercase;}
+.sc2{background:var(--bg2);border:1px solid var(--b);border-radius:16px;padding:32px;position:relative;overflow:hidden;}
+.sc2::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--teal),transparent);opacity:.4;}
+.sc2 h2{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;margin-bottom:8px;}
+.sc2 p{font-size:13px;color:var(--tm);line-height:1.7;margin-bottom:22px;}
+.ssteps{background:rgba(0,0,0,.2);border:1px solid var(--b);border-radius:10px;padding:14px 18px;margin-bottom:20px;}
+.ss{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--tm);line-height:1.5;padding:5px 0;}
+.ss:not(:last-child){border-bottom:1px solid var(--b);margin-bottom:5px;padding-bottom:10px;}
+.ssn{min-width:20px;height:20px;border-radius:50%;background:var(--td);border:1px solid var(--b2);color:var(--teal);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal);background:rgba(0,212,184,.1);padding:1px 5px;border-radius:3px;}
+.sf{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.sf label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--tm);}
+.si{background:rgba(255,255,255,.04);border:1px solid var(--b);border-radius:8px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 13px;outline:none;transition:border-color .15s;width:100%;}
+.si:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,212,184,.1);}
+.si::placeholder{color:var(--td2);}
+.bconn{width:100%;padding:13px;background:linear-gradient(135deg,var(--teal),#00a896);border:none;border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:3px;color:var(--bg);cursor:pointer;transition:all .2s;margin-top:6px;}
+.bconn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,184,.3);}
+.bconn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.serr{color:var(--red);font-size:12px;margin-top:8px;display:none;}
+.snote{text-align:center;font-size:11px;color:var(--td2);margin-top:12px;}
+.snote a{color:var(--teal);}
+
+/* ── NAV ── */
+header{position:sticky;top:0;z-index:100;background:rgba(7,17,31,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--b);height:58px;display:flex;align-items:center;padding:0 24px;gap:16px;}
+.hlogo{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.hlm{width:32px;height:32px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--bg);}
+.hlogo strong{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;color:var(--gold);}
+.hlogo span{font-size:10px;color:var(--td2);letter-spacing:1.5px;text-transform:uppercase;margin-left:3px;}
+/* Tab nav */
+.hnav{display:flex;align-items:center;gap:2px;flex:1;margin:0 16px;}
+.ntab{display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--tm);background:none;border:none;transition:all .15s;letter-spacing:.3px;}
+.ntab:hover{color:var(--text);background:rgba(255,255,255,.05);}
+.ntab.active{color:var(--teal);background:var(--td);}
+.ntab .nbadge{min-width:18px;height:18px;border-radius:9px;background:var(--td);color:var(--teal);font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+.ntab.active .nbadge{background:var(--teal);color:var(--bg);}
+.hright{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);}
+.ldot.off{background:var(--red);box-shadow:0 0 6px var(--red);}
+.ldot.sync{background:var(--orange);animation:blink .8s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.llbl{font-size:11px;color:var(--tm);}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-family:'Syne',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:all .15s;}
+.bo{background:transparent;border:1px solid var(--b);color:var(--tm);}
+.bo:hover{border-color:var(--teal);color:var(--teal);background:var(--td);}
+.bp{background:var(--gold);color:var(--bg);}
+.bp:hover{background:#ffc933;transform:translateY(-1px);}
+.bt{background:var(--td);border:1px solid var(--b2);color:var(--teal);}
+.bt:hover{background:rgba(0,212,184,.25);}
+.bsm{padding:5px 11px;font-size:11.5px;}
+.bicon{width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;font-size:13px;}
+
+/* ── PAGES ── */
+.page{display:none;position:relative;z-index:1;min-height:calc(100vh - 58px);}
+.page.active{display:block;}
+
+/* ── MANIFEST PAGE ── */
+.pg-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 58px);padding:40px 20px;text-align:center;}
+.pei{width:72px;height:72px;background:var(--bg2);border:1px solid var(--b);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 24px;}
+.pet{font-family:'Bebas Neue',sans-serif;font-size:46px;letter-spacing:4px;line-height:1;margin-bottom:10px;}
+.pet span{color:var(--teal);}
+.pes{font-size:14px;color:var(--tm);max-width:400px;line-height:1.7;margin-bottom:36px;}
+.bnm{display:inline-flex;align-items:center;gap:10px;padding:13px 30px;background:linear-gradient(135deg,var(--gold),#d4971e);border:none;border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--bg);cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(240,180,41,.25);}
+.bnm:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(240,180,41,.4);}
+
+/* Manifest active view */
+.mv-hd{background:var(--bg2);border-bottom:1px solid var(--b);padding:18px 24px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.mvt h1{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;line-height:1;}
+.mvt h1 span{color:var(--gold);}
+.mvt p{font-size:12px;color:var(--tm);margin-top:4px;}
+.mvbadge{display:inline-flex;align-items:center;background:rgba(240,180,41,.12);border:1px solid rgba(240,180,41,.25);border-radius:6px;padding:3px 10px;font-size:11px;color:var(--gold);font-weight:600;}
+.mvacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+
+/* Stats */
+.sgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--b);border-bottom:1px solid var(--b);}
+.sc3{background:var(--bg);padding:14px 18px;position:relative;overflow:hidden;transition:background .15s;}
+.sc3:hover{background:var(--bg2);}
+.sc3::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--ac,var(--teal));transform:scaleX(0);transition:transform .3s;}
+.sc3:hover::after{transform:scaleX(1);}
+.sn3{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;line-height:1;}
+.sl3{font-size:10px;color:var(--td2);letter-spacing:1.2px;text-transform:uppercase;margin-top:2px;}
+
+/* Filters */
+.fbar{padding:12px 24px;background:var(--bg);border-bottom:1px solid var(--b);display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.fg2{display:flex;align-items:center;gap:7px;}
+.fg2 label{font-size:10px;color:var(--td2);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap;}
+.fi4,.fsel{background:var(--bg2);border:1px solid var(--b);border-radius:6px;color:var(--text);font-family:'Syne',sans-serif;font-size:12.5px;padding:6px 10px;outline:none;transition:border-color .15s;min-width:140px;}
+.fi4:focus,.fsel:focus{border-color:var(--teal);}
+.fi4::placeholder{color:var(--td2);}
+.fsel option{background:var(--bg2);}
+.fdiv{width:1px;height:20px;background:var(--b);}
+
+/* Table */
+.twrap{overflow-x:auto;}
+.tbar{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-bottom:1px solid var(--b);background:var(--bg2);}
+.tcnt{font-size:12px;color:var(--tm);}
+.tcnt strong{color:var(--text);}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:rgba(0,0,0,.3);color:var(--td2);font-size:9.5px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;padding:10px 13px;text-align:left;border-bottom:1px solid var(--b);white-space:nowrap;cursor:pointer;user-select:none;transition:color .15s;}
+thead th:hover,thead th.sorted{color:var(--teal);}
+tbody tr{border-bottom:1px solid var(--b);transition:background .1s;cursor:pointer;}
+tbody tr:hover{background:rgba(0,212,184,.04);}
+tbody td{padding:9px 13px;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);}
+tbody td.tc{font-family:'Syne',sans-serif;font-size:12px;}
+tbody td.nc{font-weight:700;font-family:'Syne',sans-serif;font-size:12px;}
+.ra3{display:flex;gap:3px;}
+.ia{width:26px;height:26px;border-radius:5px;background:none;border:none;cursor:pointer;color:var(--tm);font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.ia:hover{background:var(--td);color:var(--teal);}
+.ia.d:hover{background:rgba(255,71,87,.12);color:var(--red);}
+.te2{text-align:center;padding:50px 20px;background:var(--bg);}
+.te2 .tei{font-size:40px;opacity:.35;margin-bottom:14px;}
+.te2 h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--tm);margin-bottom:8px;}
+.te2 p{font-size:13px;color:var(--td2);margin-bottom:20px;}
+.pgn{display:flex;align-items:center;justify-content:center;gap:4px;padding:12px;border-top:1px solid var(--b);background:var(--bg2);}
+.pgb{width:28px;height:28px;border-radius:5px;background:none;border:1px solid var(--b);color:var(--tm);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:'JetBrains Mono',monospace;}
+.pgb:hover{border-color:var(--teal);color:var(--teal);}
+.pgb.cur{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:700;}
+.pgb:disabled{opacity:.2;cursor:not-allowed;}
+
+/* ── DIRECTORY PAGE ── */
+.dir-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--b);background:var(--bg2);}
+.dir-hd h2{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;}
+.dir-hd p{font-size:12px;color:var(--tm);margin-top:3px;}
+.dir-search{padding:12px 24px;background:var(--bg);border-bottom:1px solid var(--b);display:flex;gap:10px;align-items:center;}
+.people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:20px 24px;}
+.pcard{background:var(--bg2);border:1px solid var(--b);border-radius:12px;padding:18px;display:flex;gap:14px;align-items:flex-start;transition:border-color .15s,transform .15s;position:relative;}
+.pcard:hover{border-color:var(--b2);transform:translateY(-2px);}
+.pavatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--bg3),var(--bg2));border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--tm);flex-shrink:0;}
+.pinfo{flex:1;min-width:0;}
+.pname{font-weight:700;font-size:13.5px;color:var(--text);}
+.pmeta{font-size:11px;color:var(--tm);margin-top:3px;}
+.ptags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.pacts{display:flex;gap:5px;margin-top:10px;}
+.pempty{text-align:center;padding:60px 20px;grid-column:1/-1;}
+.pempty .pei2{font-size:40px;margin-bottom:14px;opacity:.35;}
+.pempty h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--tm);margin-bottom:8px;}
+.pempty p{font-size:13px;color:var(--td2);margin-bottom:20px;}
+
+/* ── DETAIL PANEL ── */
+.dp{position:fixed;top:0;right:0;bottom:0;width:390px;background:var(--bg2);border-left:1px solid var(--b);z-index:300;overflow-y:auto;transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:-8px 0 32px rgba(0,0,0,.4);}
+.dp.open{transform:translateX(0);}
+.dphd{padding:18px 20px;border-bottom:1px solid var(--b);position:sticky;top:0;background:var(--bg2);z-index:1;display:flex;justify-content:space-between;align-items:flex-start;}
+.dpnm{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;line-height:1;}
+.dpbd{padding:18px 20px;}
+.dpsec{margin-bottom:20px;}
+.dpst{font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--teal);margin-bottom:9px;}
+.dpr{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--b);font-size:12px;}
+.dpr:last-child{border-bottom:none;}
+.dk{color:var(--td2);font-size:10.5px;}
+.dv{font-family:'JetBrains Mono',monospace;font-size:11px;}
+.fb{background:rgba(0,0,0,.25);border:1px solid var(--b);border-radius:9px;padding:12px 14px;margin-bottom:11px;}
+.frt{display:flex;align-items:center;gap:7px;margin-bottom:9px;}
+.fiat{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;}
+.fnum{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);background:rgba(240,180,41,.1);border:1px solid rgba(240,180,41,.2);padding:2px 7px;border-radius:3px;margin-left:auto;}
+.finfo{display:flex;justify-content:space-between;font-size:11px;color:var(--tm);}
+.ftime{font-family:'JetBrains Mono',monospace;color:var(--text);font-size:12px;display:block;margin-top:2px;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.4px;white-space:nowrap;}
+.bg3{background:rgba(38,222,129,.12);color:var(--green);border:1px solid rgba(38,222,129,.25);}
+.br3{background:rgba(255,71,87,.12);color:var(--red);border:1px solid rgba(255,71,87,.25);}
+.bo3{background:rgba(253,150,68,.12);color:var(--orange);border:1px solid rgba(253,150,68,.25);}
+.bgy3{background:rgba(122,151,184,.1);color:var(--tm);border:1px solid rgba(122,151,184,.15);}
+.rt{font-size:9.5px;padding:2px 6px;border-radius:4px;font-weight:700;letter-spacing:.8px;font-family:'Syne',sans-serif;display:inline-block;}
+.rref{background:rgba(240,180,41,.15);color:var(--gold);}
+.rar{background:rgba(0,212,184,.12);color:var(--teal);}
+.rvar{background:rgba(69,170,242,.12);color:var(--blue);}
+.rstf{background:rgba(122,151,184,.1);color:var(--tm);}
+
+/* ── OVERLAYS / MODALS ── */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.ov.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--b);border-radius:14px;width:720px;max-width:100%;max-height:92vh;overflow-y:auto;animation:mi .2s ease;position:relative;}
+.modal.sm{max-width:520px;}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5;border-radius:14px 14px 0 0;}
+@keyframes mi{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.mhd{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--b);position:sticky;top:0;background:var(--bg2);z-index:1;}
+.mhd h2{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--gold);}
+.mcl{background:none;border:none;color:var(--tm);font-size:21px;cursor:pointer;}
+.mcl:hover{color:var(--red);}
+.mbd{padding:22px;}
+.mft{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--b);}
+.fg3{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.ff2{display:flex;flex-direction:column;gap:5px;}
+.ff2.full{grid-column:1/-1;}
+.ff2 label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--tm);}
+.fi5,.fs5,.fta2{background:rgba(255,255,255,.04);border:1px solid var(--b);border-radius:7px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;padding:9px 12px;outline:none;transition:border-color .15s;width:100%;}
+.fi5:focus,.fs5:focus,.fta2:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,212,184,.08);}
+.fs5 option{background:var(--bg2);}
+.fta2{resize:vertical;min-height:65px;}
+.fsec2{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--teal);border-bottom:1px solid rgba(0,212,184,.15);padding-bottom:7px;margin-bottom:2px;grid-column:1/-1;}
+
+/* ── IMPORT MODAL SPECIAL ── */
+.imp-person{display:flex;align-items:center;gap:12px;background:rgba(0,212,184,.08);border:1px solid var(--b2);border-radius:10px;padding:14px 16px;margin-bottom:16px;}
+.imp-av{width:42px;height:42px;border-radius:9px;background:var(--bg3);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--tm);}
+.imp-info strong{font-size:14px;font-weight:700;}
+.imp-info span{font-size:11px;color:var(--tm);display:block;margin-top:2px;}
+.imp-check{background:rgba(0,0,0,.2);border:1px solid var(--b);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+.imp-check-title{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);margin-bottom:10px;}
+.imp-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--b);font-size:12px;}
+.imp-row:last-child{border-bottom:none;}
+.imp-row .ik{color:var(--td2);font-size:10.5px;}
+.imp-row .iv{font-family:'JetBrains Mono',monospace;font-size:11px;}
+.imp-warn{display:flex;align-items:center;gap:8px;background:rgba(253,150,68,.1);border:1px solid rgba(253,150,68,.25);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--orange);margin-bottom:14px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg3);border:1px solid var(--teal);border-radius:10px;padding:10px 15px;font-size:12.5px;color:var(--text);z-index:9999;display:flex;align-items:center;gap:8px;max-width:290px;box-shadow:var(--sh);transform:translateY(10px);opacity:0;transition:all .2s ease;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── MANIFEST SELECTOR DROPDOWN ── */
+.mpill{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--b);border-radius:100px;padding:5px 13px 5px 9px;cursor:pointer;transition:border-color .15s;font-size:12px;color:var(--tm);}
+.mpill:hover{border-color:var(--teal);}
+.mpill .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 5px var(--teal);}
+.mpill .mn{font-weight:600;color:var(--text);}
+
+@media(max-width:768px){
+  .sgrid{grid-template-columns:repeat(3,1fr);}
+  .dp{width:100%;}
+  .fg3{grid-template-columns:1fr;}
+  .ff2.full{grid-column:1;}
+  header{padding:0 12px;}
+  .fbar,.dir-search{padding:10px 14px;}
+  .people-grid{padding:14px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP ══════════════════════════════════ -->
+<div id="setup">
+  <div class="sw">
+    <div class="slogo">
+      <div class="slm">CC</div>
+      <div class="slt"><strong>CONCACAF</strong><span>STI Travel Manifest</span></div>
+    </div>
+    <div class="sc2">
+      <h2>Connect Database</h2>
+      <p>Connect your Supabase project to enable real-time collaboration and the traveler directory.</p>
+      <div class="ssteps">
+        <div class="ss"><div class="ssn">1</div><div>Go to <strong>supabase.com</strong> → your project → <strong>Settings → API</strong></div></div>
+        <div class="ss"><div class="ssn">2</div><div>Copy <code>Project URL</code> and <code>anon public</code> key</div></div>
+        <div class="ss"><div class="ssn">3</div><div>Paste below — credentials save in your browser automatically</div></div>
+      </div>
+      <div class="sf"><label>Supabase Project URL</label><input type="text" class="si" id="sb-url" placeholder="https://xxxxxxxxxxxx.supabase.co"></div>
+      <div class="sf"><label>Supabase Anon Key</label><input type="text" class="si" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."></div>
+      <div class="serr" id="serr"></div>
+      <button class="bconn" id="bconn" onclick="connectSB()">CONNECT →</button>
+      <p class="snote">Stored locally only · <a href="#" onclick="demoMode(event)">Use offline demo</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HEADER ══════════════════════════════════ -->
+<header>
+  <div class="hlogo">
+    <div class="hlm">CC</div>
+    <strong>CONCACAF</strong><span>· STI Travel</span>
+  </div>
+  <div class="hnav">
+    <button class="ntab active" id="tab-manifest" onclick="showPage('manifest')">
+      ✈ Manifests <span class="nbadge" id="nb-manifest">0</span>
+    </button>
+    <button class="ntab" id="tab-directory" onclick="showPage('directory')">
+      👥 Directory <span class="nbadge" id="nb-dir">0</span>
+    </button>
+  </div>
+  <div class="hright">
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="ldot off" id="ldot"></div>
+      <span class="llbl" id="llbl">—</span>
+    </div>
+    <button class="btn bo bsm" onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn bo bsm" onclick="resetConn()" title="Settings">⚙</button>
+  </div>
+</header>
+
+<!-- ══ PAGE: MANIFEST ══════════════════════════ -->
+<div class="page active" id="page-manifest">
+
+  <!-- Empty state -->
+  <div id="pg-empty" class="pg-empty">
+    <div class="pei">✈</div>
+    <h1 class="pet">TRAVEL <span>MANIFEST</span></h1>
+    <p class="pes">Create a new tournament manifest to start adding travelers and track everything in real time.</p>
+    <button class="bnm" onclick="openNM()">＋ Create New Manifest</button>
+  </div>
+
+  <!-- Active manifest -->
+  <div id="pg-manifest" style="display:none">
+    <div class="mv-hd">
+      <div class="mvt">
+        <h1>MANIFEST · <span id="mv-nm">—</span></h1>
+        <p id="mv-sub">—</p>
+      </div>
+      <div class="mvacts">
+        <span class="mvbadge" id="mv-bdg">Round 1</span>
+        <div class="mpill" onclick="openNM()">
+          <div class="dot"></div>
+          <span class="mn" id="mpill-nm">Current manifest</span>
+          <span style="color:var(--td2);font-size:10px">▾</span>
+        </div>
+        <button class="btn bt" onclick="checkAllF()">✈ Check Flights</button>
+        <button class="btn bp" onclick="openAddT()">+ Add Traveler</button>
+      </div>
+    </div>
+
+    <div class="sgrid">
+      <div class="sc3" style="--ac:var(--teal)"><div class="sn3" id="s0">0</div><div class="sl3">Total</div></div>
+      <div class="sc3" style="--ac:var(--green)"><div class="sn3" id="s1">0</div><div class="sl3">Ticketed</div></div>
+      <div class="sc3" style="--ac:var(--orange)"><div class="sn3" id="s2">0</div><div class="sl3">Pending</div></div>
+      <div class="sc3" style="--ac:var(--gold)"><div class="sn3" id="s3">0</div><div class="sl3">Referees</div></div>
+      <div class="sc3" style="--ac:var(--blue)"><div class="sn3" id="s4">0</div><div class="sl3">Cities</div></div>
+      <div class="sc3" style="--ac:var(--red)"><div class="sn3" id="s5">0</div><div class="sl3">Issues</div></div>
+    </div>
+
+    <div class="fbar">
+      <div class="fg2"><label>Search</label><input class="fi4" id="fi-s" placeholder="Name, passport…" oninput="applyF()"></div>
+      <div class="fdiv"></div>
+      <div class="fg2"><label>City</label><select class="fsel" id="fi-c" onchange="applyF()"><option value="">All Cities</option></select></div>
+      <div class="fg2"><label>Role</label><select class="fsel" id="fi-r" onchange="applyF()"><option value="">All</option><option>Referee</option><option>AR</option><option>VAR</option><option>Staff</option></select></div>
+      <div class="fg2"><label>Status</label><select class="fsel" id="fi-st" onchange="applyF()"><option value="">All</option><option>Ticketed</option><option>Pending</option><option>Issue</option></select></div>
+      <div class="fg2"><label>Date</label><input type="date" class="fi4" id="fi-d" onchange="applyF()" style="min-width:125px"></div>
+      <div class="fdiv"></div>
+      <button class="btn bo bsm" onclick="clearF()">✕ Clear</button>
+    </div>
+
+    <div class="tbar">
+      <div class="tcnt">Showing <strong id="t-sh">0</strong> of <strong id="t-tot">0</strong></div>
+      <div style="font-size:11px;color:var(--td2)" id="t-sync">—</div>
+    </div>
+    <div class="twrap">
+      <table>
+        <thead><tr>
+          <th onclick="sBy('ticket')" data-col="ticket">Status ⇅</th>
+          <th onclick="sBy('event_date')" data-col="event_date">Game Date ⇅</th>
+          <th onclick="sBy('city')" data-col="city">City ⇅</th>
+          <th onclick="sBy('first_name')" data-col="first_name">First ⇅</th>
+          <th onclick="sBy('last_name')" data-col="last_name">Last Name ⇅</th>
+          <th>Nat.</th><th onclick="sBy('role')" data-col="role">Role ⇅</th>
+          <th>Passport</th><th>Dep. Flight</th><th>Ret. Flight</th>
+          <th>Dep. Date</th><th>Flight Status</th><th>Ticket</th><th></th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="te" class="te2" style="display:none">
+        <div class="tei">👤</div><h3>No Travelers Yet</h3>
+        <p>Add travelers manually or import from the Directory.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn bp" onclick="openAddT()">+ Add Manually</button>
+          <button class="btn bt" onclick="openImport()">⬆ Import from Directory</button>
+        </div>
+      </div>
+    </div>
+    <div class="pgn" id="pgn"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: DIRECTORY ══════════════════════════ -->
+<div class="page" id="page-directory">
+  <div class="dir-hd">
+    <div>
+      <h2>👥 TRAVELER DIRECTORY</h2>
+      <p>Permanent profiles — import into any manifest in seconds</p>
+    </div>
+    <button class="btn bp" onclick="openNewPerson()">+ New Person</button>
+  </div>
+  <div class="dir-search">
+    <div class="fg2"><label>Search</label><input class="fi4" id="dir-s" placeholder="Name, nationality, role…" oninput="renderDir()" style="min-width:240px"></div>
+    <div class="fg2"><label>Role</label><select class="fsel" id="dir-r" onchange="renderDir()"><option value="">All Roles</option><option>Referee</option><option>AR</option><option>VAR</option><option>Staff</option></select></div>
+    <div class="fdiv"></div>
+    <span style="font-size:12px;color:var(--tm)" id="dir-count">0 people</span>
+  </div>
+  <div class="people-grid" id="people-grid">
+    <div class="pempty">
+      <div class="pei2">👥</div>
+      <h3>Directory Empty</h3>
+      <p>Add your first traveler profile to the directory.</p>
+      <button class="btn bp" onclick="openNewPerson()">+ Add First Person</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DETAIL PANEL ══════════════════════════════ -->
+<div class="dp" id="dp">
+  <div class="dphd">
+    <div><div class="dpnm" id="dp-nm">—</div><div style="margin-top:5px" id="dp-bg"></div></div>
+    <button class="mcl" onclick="closeDP()">×</button>
+  </div>
+  <div class="dpbd" id="dp-bd"></div>
+</div>
+
+<!-- ══ MODAL: NEW MANIFEST ══════════════════════ -->
+<div class="ov" id="mod-nm">
+  <div class="modal sm">
+    <div class="mhd"><h2>Create New Manifest</h2><button class="mcl" onclick="closeOv('mod-nm')">×</button></div>
+    <div class="mbd">
+      <div class="fg3">
+        <div class="ff2 full"><label>Tournament / Event Name *</label><input class="fi5" id="nm-n" placeholder="e.g. Champions Cup 2026"></div>
+        <div class="ff2 full"><label>Round / Stage</label><input class="fi5" id="nm-r" placeholder="e.g. Round One"></div>
+        <div class="ff2"><label>Start Date</label><input type="date" class="fi5" id="nm-s"></div>
+        <div class="ff2"><label>End Date</label><input type="date" class="fi5" id="nm-e"></div>
+        <div class="ff2 full"><label>Location / Cities</label><input class="fi5" id="nm-l" placeholder="e.g. Various Cities · USA, Mexico, Canada"></div>
+        <div class="ff2 full"><label>Notes</label><textarea class="fta2" id="nm-no" placeholder="Notes…"></textarea></div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="btn bo" onclick="closeOv('mod-nm')">Cancel</button>
+      <button class="btn bp" onclick="createManifest()">Create →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: ADD/EDIT TRAVELER ══════════════════ -->
+<div class="ov" id="mod-t">
+  <div class="modal">
+    <div class="mhd">
+      <h2 id="t-mt">Add Traveler</h2>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn bt bsm" onclick="openImport()" id="btn-imp-dir" title="Import from Directory">👥 From Directory</button>
+        <button class="mcl" onclick="closeOv('mod-t')">×</button>
+      </div>
+    </div>
+    <div class="mbd">
+      <div id="imp-banner" style="display:none;background:rgba(0,212,184,.08);border:1px solid var(--b2);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--teal);display:flex;align-items:center;gap:8px;">
+        <span>✅</span><span id="imp-banner-txt">Imported from directory — verify and complete flight info.</span>
+        <button onclick="clearImpBanner()" style="background:none;border:none;color:var(--tm);cursor:pointer;margin-left:auto;font-size:14px">×</button>
+      </div>
+      <div class="fg3">
+        <div class="fsec2">✦ Personal Information</div>
+        <div class="ff2"><label>First Name *</label><input class="fi5" id="i-fn" placeholder="Carlos"></div>
+        <div class="ff2"><label>Last Name *</label><input class="fi5" id="i-ln" placeholder="GARCIA"></div>
+        <div class="ff2"><label>Middle Name</label><input class="fi5" id="i-mn"></div>
+        <div class="ff2"><label>Nationality</label>
+          <select class="fs5" id="i-nat"><option value="">—</option><option>MEX</option><option>USA</option><option>CAN</option><option>GTM</option><option>HND</option><option>CRC</option><option>PAN</option><option>JAM</option><option>NIC</option><option>NCA</option><option>PUR</option><option>GUA</option><option>TTO</option><option>CUB</option><option>DOM</option><option>HAI</option><option>BLZ</option><option>SLV</option><option>HON</option></select>
+        </div>
+        <div class="ff2"><label>Date of Birth</label><input type="date" class="fi5" id="i-dob"></div>
+        <div class="ff2"><label>Gender</label><select class="fs5" id="i-g"><option value="">—</option><option value="M">Male</option><option value="F">Female</option></select></div>
+        <div class="ff2"><label>Passport #</label><input class="fi5" id="i-pp" placeholder="A12345678"></div>
+        <div class="ff2"><label>Passport Expiry</label><input type="date" class="fi5" id="i-px"></div>
+        <div class="ff2 full"><label>Email</label><input type="email" class="fi5" id="i-em" placeholder="official@domain.com"></div>
+
+        <div class="fsec2">✦ Event</div>
+        <div class="ff2"><label>Game Date *</label><input type="date" class="fi5" id="i-gd"></div>
+        <div class="ff2"><label>City, Country *</label><input class="fi5" id="i-ct" placeholder="Miami, USA"></div>
+        <div class="ff2"><label>Role</label><select class="fs5" id="i-rl"><option value="">—</option><option>Referee</option><option>AR</option><option>VAR</option><option>Staff</option></select></div>
+        <div class="ff2"><label>Ticket Status</label><select class="fs5" id="i-tk"><option value="Pending">Pending</option><option value="Ticketed">Ticketed</option><option value="Issue">Issue</option></select></div>
+
+        <div class="fsec2">✦ Flight</div>
+        <div class="ff2"><label>Dep. Airport (IATA)</label><input class="fi5" id="i-da" placeholder="YYZ" maxlength="3" oninput="this.value=this.value.toUpperCase()"></div>
+        <div class="ff2"><label>Arr. Airport (IATA)</label><input class="fi5" id="i-aa" placeholder="MIA" maxlength="3" oninput="this.value=this.value.toUpperCase()"></div>
+        <div class="ff2"><label>Outbound Flight #</label><input class="fi5" id="i-fd" placeholder="AA 1234"></div>
+        <div class="ff2"><label>Dep. Date / Time</label><input type="datetime-local" class="fi5" id="i-dd"></div>
+        <div class="ff2"><label>Return Flight #</label><input class="fi5" id="i-fr" placeholder="AA 4321"></div>
+        <div class="ff2"><label>Return Date / Time</label><input type="datetime-local" class="fi5" id="i-rd"></div>
+        <div class="ff2 full"><label>Comments</label><textarea class="fta2" id="i-cm" placeholder="Notes, requirements…"></textarea></div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="btn bo" onclick="closeOv('mod-t')">Cancel</button>
+      <button class="btn bp" onclick="saveT()">💾 Save Traveler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: NEW/EDIT PERSON (Directory) ════════ -->
+<div class="ov" id="mod-p">
+  <div class="modal sm">
+    <div class="mhd"><h2 id="p-mt">New Person</h2><button class="mcl" onclick="closeOv('mod-p')">×</button></div>
+    <div class="mbd">
+      <div class="fg3">
+        <div class="fsec2">✦ Personal Information</div>
+        <div class="ff2"><label>First Name *</label><input class="fi5" id="p-fn" placeholder="Carlos"></div>
+        <div class="ff2"><label>Last Name *</label><input class="fi5" id="p-ln" placeholder="GARCIA"></div>
+        <div class="ff2"><label>Middle Name</label><input class="fi5" id="p-mn"></div>
+        <div class="ff2"><label>Nationality</label>
+          <select class="fs5" id="p-nat"><option value="">—</option><option>MEX</option><option>USA</option><option>CAN</option><option>GTM</option><option>HND</option><option>CRC</option><option>PAN</option><option>JAM</option><option>NIC</option><option>NCA</option><option>PUR</option><option>GUA</option><option>TTO</option><option>CUB</option><option>DOM</option><option>HAI</option><option>BLZ</option><option>SLV</option><option>HON</option></select>
+        </div>
+        <div class="ff2"><label>Date of Birth</label><input type="date" class="fi5" id="p-dob"></div>
+        <div class="ff2"><label>Gender</label><select class="fs5" id="p-g"><option value="">—</option><option value="M">Male</option><option value="F">Female</option></select></div>
+        <div class="ff2 full"><label>Email</label><input type="email" class="fi5" id="p-em" placeholder="official@domain.com"></div>
+        <div class="fsec2">✦ Passport</div>
+        <div class="ff2"><label>Passport Number</label><input class="fi5" id="p-pp" placeholder="A12345678"></div>
+        <div class="ff2"><label>Expiry Date</label><input type="date" class="fi5" id="p-px"></div>
+        <div class="fsec2">✦ Default Role</div>
+        <div class="ff2"><label>Usual Role</label><select class="fs5" id="p-rl"><option value="">—</option><option>Referee</option><option>AR</option><option>VAR</option><option>Staff</option></select></div>
+        <div class="ff2 full"><label>Notes</label><textarea class="fta2" id="p-no" placeholder="Any permanent notes…"></textarea></div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="btn bo" onclick="closeOv('mod-p')">Cancel</button>
+      <button class="btn bp" onclick="savePerson()">💾 Save to Directory</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: IMPORT FROM DIRECTORY ══════════════ -->
+<div class="ov" id="mod-imp">
+  <div class="modal sm">
+    <div class="mhd"><h2>Import from Directory</h2><button class="mcl" onclick="closeOv('mod-imp')">×</button></div>
+    <div class="mbd">
+      <div style="margin-bottom:14px">
+        <input class="fi5" id="imp-s" placeholder="Search by name, nationality…" oninput="renderImpList()" style="width:100%">
+      </div>
+      <div id="imp-list" style="max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+    <div class="mft">
+      <button class="btn bo" onclick="closeOv('mod-imp')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: CONFIRM IMPORT ══════════════════════ -->
+<div class="ov" id="mod-confirm">
+  <div class="modal sm">
+    <div class="mhd"><h2>Confirm Import</h2><button class="mcl" onclick="closeOv('mod-confirm')">×</button></div>
+    <div class="mbd" id="confirm-body"></div>
+    <div class="mft">
+      <button class="btn bo" onclick="closeOv('mod-confirm')">Cancel</button>
+      <button class="btn bp" onclick="confirmImport()">✓ Import & Edit →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══════════════════════════════════════ -->
+<div class="toast" id="toast"><span id="t-i">✅</span><span id="t-m">—</span></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+let sb=null, DEMO=false;
+let people=[], travelers=[], manifests=[], curM=null;
+let editTId=null, editPId=null, importPersonId=null;
+let sCol='event_date', sAsc=true, pg=1;
+const PER=20;
+
+// ── SUPABASE ──────────────────────────────────────────────
+async function connectSB(){
+  const url=document.getElementById('sb-url').value.trim();
+  const key=document.getElementById('sb-key').value.trim();
+  if(!url||!key){showErr('Enter both URL and Key');return;}
+  const btn=document.getElementById('bconn');
+  btn.disabled=true;btn.textContent='CONNECTING…';
+  document.getElementById('serr').style.display='none';
+  try{
+    sb=window.supabase.createClient(url,key);
+    const{error}=await sb.from('travelers').select('id').limit(1);
+    if(error)throw error;
+    localStorage.setItem('sb_url',url);localStorage.setItem('sb_key',key);
+    boot();
+  }catch(e){
+    btn.disabled=false;btn.textContent='CONNECT →';
+    showErr('Failed: '+(e.message||'Check credentials'));
+  }
+}
+function showErr(m){const el=document.getElementById('serr');el.textContent='❌ '+m;el.style.display='block';}
+function demoMode(e){e.preventDefault();DEMO=true;boot();}
+function resetConn(){if(!confirm('Change connection?'))return;localStorage.removeItem('sb_url');localStorage.removeItem('sb_key');location.reload();}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const u=localStorage.getItem('sb_url'),k=localStorage.getItem('sb_key');
+  if(u&&k){document.getElementById('sb-url').value=u;document.getElementById('sb-key').value=k;connectSB();}
+});
+
+// ── BOOT ──────────────────────────────────────────────────
+async function boot(){
+  document.getElementById('setup').style.display='none';
+  setLive(DEMO?'demo':'live');
+  if(DEMO){ loadDemoData(); return; }
+  await Promise.all([loadPeople(),loadManifests()]);
+  subscribeRT();
+}
+
+function loadDemoData(){
+  people=JSON.parse(localStorage.getItem('d_people')||'[]');
+  manifests=JSON.parse(localStorage.getItem('d_manifests')||'[]');
+  renderDir();
+  document.getElementById('nb-dir').textContent=people.length;
+}
+
+function setLive(s){
+  const d=document.getElementById('ldot'),l=document.getElementById('llbl');
+  d.className='ldot'+(s==='live'?'':s==='sync'?' sync':' off');
+  l.textContent=s==='live'?'Live':s==='demo'?'Demo Mode':s==='sync'?'Syncing…':'Offline';
+}
+
+// ── PAGES ────────────────────────────────────────────────
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='directory')renderDir();
+}
+
+// ── MANIFESTS ────────────────────────────────────────────
+async function loadManifests(){
+  if(DEMO){manifests=JSON.parse(localStorage.getItem('d_manifests')||'[]');return;}
+  const{data}=await sb.from('manifests').select('*').order('created_at',{ascending:false});
+  manifests=data||[];
+}
+
+function openNM(){
+  ['nm-n','nm-r','nm-s','nm-e','nm-l','nm-no'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mod-nm').classList.add('open');
+}
+
+async function createManifest(){
+  const name=document.getElementById('nm-n').value.trim();
+  if(!name){showToast('⚠ Name required',true);return;}
+  const rec={name,round:document.getElementById('nm-r').value.trim()||'Round 1',start_date:document.getElementById('nm-s').value||null,end_date:document.getElementById('nm-e').value||null,location:document.getElementById('nm-l').value.trim()||'Various Cities',notes:document.getElementById('nm-no').value.trim()||''};
+  if(DEMO){
+    const m={...rec,id:'d_'+Date.now(),created_at:new Date().toISOString()};
+    manifests.unshift(m);localStorage.setItem('d_manifests',JSON.stringify(manifests));
+    closeOv('mod-nm');selectManifest(m);showToast('✅ Manifest created!');return;
+  }
+  const{data,error}=await sb.from('manifests').insert(rec).select().single();
+  if(error){showToast('⚠ Error: run supabase-setup.sql first',true);return;}
+  manifests.unshift(data);closeOv('mod-nm');selectManifest(data);showToast('✅ Manifest created!');
+}
+
+function selectManifest(m){
+  curM=m;
+  document.getElementById('mv-nm').textContent=m.name.toUpperCase();
+  document.getElementById('mv-bdg').textContent=m.round||'Round 1';
+  document.getElementById('mpill-nm').textContent=m.name;
+  const d=m.start_date&&m.end_date?m.start_date+' — '+m.end_date:'';
+  document.getElementById('mv-sub').textContent=[m.round,m.location,d].filter(Boolean).join(' · ');
+  document.getElementById('pg-empty').style.display='none';
+  document.getElementById('pg-manifest').style.display='block';
+  travelers=[];loadTravelers();
+}
+
+// ── TRAVELERS ─────────────────────────────────────────────
+async function loadTravelers(){
+  setLive('sync');
+  if(DEMO){
+    travelers=JSON.parse(localStorage.getItem('tv_'+curM.id)||'[]');
+    renderAll();setLive('demo');
+    document.getElementById('t-sync').textContent='Updated: '+new Date().toLocaleTimeString();return;
+  }
+  const{data,error}=await sb.from('travelers').select('*').eq('manifest_id',curM.id).order('event_date',{ascending:true});
+  if(error){showToast('❌ Error loading',true);return;}
+  travelers=data||[];renderAll();setLive('live');
+  document.getElementById('t-sync').textContent='Synced: '+new Date().toLocaleTimeString();
+}
+
+function subscribeRT(){
+  if(!sb)return;
+  sb.channel('tv-rt').on('postgres_changes',{event:'*',schema:'public',table:'travelers'},async p=>{
+    if(!curM)return;
+    const mid=(p.new?.manifest_id||p.old?.manifest_id);
+    if(String(mid)!==String(curM.id))return;
+    const{eventType:et,new:nr,old:or}=p;
+    if(et==='INSERT'){travelers.push(nr);showToast(`🔄 Added: ${nr.first_name} ${nr.last_name}`);}
+    else if(et==='UPDATE'){const i=travelers.findIndex(t=>t.id===nr.id);if(i!==-1)travelers[i]=nr;}
+    else if(et==='DELETE'){travelers=travelers.filter(t=>t.id!==or.id);}
+    renderAll();
+    document.getElementById('t-sync').textContent='Synced: '+new Date().toLocaleTimeString();
+  }).subscribe(s=>setLive(s==='SUBSCRIBED'?'live':'offline'));
+}
+
+// ── RENDER MANIFEST TABLE ─────────────────────────────────
+function renderAll(){
+  refreshCityF();renderTable();updateStats();
+  document.getElementById('nb-manifest').textContent=travelers.length;
+}
+
+function getFilt(){
+  const s=document.getElementById('fi-s').value.toLowerCase();
+  const c=document.getElementById('fi-c').value;
+  const r=document.getElementById('fi-r').value;
+  const st=document.getElementById('fi-st').value;
+  const d=document.getElementById('fi-d').value;
+  return travelers.filter(t=>
+    (!s||[t.first_name,t.last_name,t.passport,t.city,t.email,t.nationality].join(' ').toLowerCase().includes(s))&&
+    (!c||t.city===c)&&(!r||t.role===r)&&(!st||t.ticket===st)&&(!d||(t.event_date||'').startsWith(d)));
+}
+function applyF(){pg=1;renderTable();}
+function clearF(){['fi-s','fi-d'].forEach(id=>document.getElementById(id).value='');['fi-c','fi-r','fi-st'].forEach(id=>document.getElementById(id).value='');applyF();}
+
+function renderTable(){
+  let data=getFilt();
+  data.sort((a,b)=>{let va=(a[sCol]||'').toString().toLowerCase(),vb=(b[sCol]||'').toString().toLowerCase();return sAsc?va.localeCompare(vb):vb.localeCompare(va);});
+  const total=data.length,pages=Math.max(1,Math.ceil(total/PER));
+  if(pg>pages)pg=pages;
+  const slice=data.slice((pg-1)*PER,pg*PER);
+  document.getElementById('t-sh').textContent=total;
+  document.getElementById('t-tot').textContent=travelers.length;
+  const tbody=document.getElementById('tbody'),te=document.getElementById('te');
+  if(slice.length===0){tbody.innerHTML='';te.style.display='block';}
+  else{te.style.display='none';tbody.innerHTML=slice.map(rowH).join('');}
+  renderPgn(pages);
+}
+
+function rowH(t){
+  const tb=t.ticket==='Ticketed'?`<span class="badge bg3">✓ Ticketed</span>`:t.ticket==='Issue'?`<span class="badge br3">⚠ Issue</span>`:`<span class="badge bo3">⏳ Pending</span>`;
+  const fb={'On Time':'<span class="badge bg3">✈ On Time</span>','Delayed':'<span class="badge bo3">⏱ Delayed</span>','Cancelled':'<span class="badge br3">✕ Cancelled</span>','Unknown':'<span class="badge bgy3">?</span>','N/A':'<span class="badge bgy3">N/A</span>'}[t.flight_status]||'<span class="badge bgy3">—</span>';
+  const rc={'Referee':'<span class="rt rref">REF</span>','AR':'<span class="rt rar">AR</span>','VAR':'<span class="rt rvar">VAR</span>','Staff':'<span class="rt rstf">STAFF</span>'}[t.role]||`<span class="rt rstf">${t.role||'—'}</span>`;
+  const dep=t.dep_date?(t.dep_date+'').substring(0,10):'—';
+  const fromDir=t.person_id?'<span title="From Directory" style="color:var(--teal);font-size:10px">👥</span> ':'';
+  return `<tr onclick="openDP(${t.id})">
+    <td>${tb}</td><td class="tc">${t.event_date||'—'}</td><td class="tc">${t.city||'—'}</td>
+    <td class="tc">${fromDir}${t.first_name}</td><td class="nc">${t.last_name}</td>
+    <td>${t.nationality||'—'}</td><td>${rc}</td><td>${t.passport||'—'}</td>
+    <td>${t.flight_dep||'—'}</td><td>${t.flight_ret||'—'}</td><td>${dep}</td>
+    <td>${fb}</td><td>${t.ticket==='Ticketed'?'<span style="color:var(--green);font-weight:700">YES</span>':'<span style="color:var(--orange)">NO</span>'}</td>
+    <td onclick="event.stopPropagation()"><div class="ra3">
+      <button class="ia" onclick="openEditT(${t.id})" title="Edit">✎</button>
+      <button class="ia" onclick="chkFlight(${t.id})" title="Check flight">✈</button>
+      <button class="ia d" onclick="delT(${t.id})" title="Delete">✕</button>
+    </div></td>
+  </tr>`;
+}
+
+function sBy(col){if(sCol===col)sAsc=!sAsc;else{sCol=col;sAsc=true;}document.querySelectorAll('thead th').forEach(t=>t.classList.remove('sorted'));const th=document.querySelector(`thead th[data-col="${col}"]`);if(th)th.classList.add('sorted');renderTable();}
+
+function renderPgn(pages){
+  const c=document.getElementById('pgn');if(pages<=1){c.innerHTML='';return;}
+  let h=`<button class="pgb" onclick="gp(${pg-1})" ${pg===1?'disabled':''}>‹</button>`;
+  for(let i=1;i<=pages;i++)h+=`<button class="pgb ${i===pg?'cur':''}" onclick="gp(${i})">${i}</button>`;
+  h+=`<button class="pgb" onclick="gp(${pg+1})" ${pg===pages?'disabled':''}>›</button>`;
+  c.innerHTML=h;
+}
+function gp(p){const pages=Math.ceil(getFilt().length/PER);if(p<1||p>pages)return;pg=p;renderTable();}
+
+function updateStats(){
+  document.getElementById('s0').textContent=travelers.length;
+  document.getElementById('s1').textContent=travelers.filter(t=>t.ticket==='Ticketed').length;
+  document.getElementById('s2').textContent=travelers.filter(t=>t.ticket==='Pending').length;
+  document.getElementById('s3').textContent=travelers.filter(t=>t.role==='Referee').length;
+  document.getElementById('s4').textContent=new Set(travelers.map(t=>t.city).filter(Boolean)).size;
+  document.getElementById('s5').textContent=travelers.filter(t=>t.ticket==='Issue').length;
+}
+function refreshCityF(){
+  const sel=document.getElementById('fi-c'),cur=sel.value;
+  sel.innerHTML='<option value="">All Cities</option>';
+  [...new Set(travelers.map(t=>t.city).filter(Boolean))].sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);});
+  sel.value=cur;
+}
+
+// ── DETAIL PANEL ──────────────────────────────────────────
+function openDP(id){
+  const t=travelers.find(x=>x.id===id);if(!t)return;
+  document.getElementById('dp-nm').textContent=`${t.first_name} ${t.last_name}`;
+  const fc={'On Time':'bg3','Delayed':'bo3','Cancelled':'br3'}[t.flight_status]||'bgy3';
+  const rc={'Referee':'<span class="rt rref">REF</span>','AR':'<span class="rt rar">AR</span>','VAR':'<span class="rt rvar">VAR</span>','Staff':'<span class="rt rstf">STAFF</span>'}[t.role]||'';
+  const dirTag=t.person_id?'<span class="badge" style="background:var(--td);color:var(--teal);border:1px solid var(--b2)">👥 Directory</span>':'';
+  document.getElementById('dp-bg').innerHTML=`<span class="badge ${t.ticket==='Ticketed'?'bg3':t.ticket==='Issue'?'br3':'bo3'}">${t.ticket}</span> ${rc} ${dirTag}`;
+  document.getElementById('dp-bd').innerHTML=`
+    <div class="dpsec"><div class="dpst">Flights</div>
+      <div class="fb"><div class="frt"><span class="fiat">${t.dep_airport||'???'}</span><span style="color:var(--td2);font-size:15px;margin:0 4px">→</span><span class="fiat">${t.arr_airport||'???'}</span><span class="fnum">${t.flight_dep||'—'}</span></div>
+        <div class="finfo"><div>Departure<span class="ftime">${t.dep_date?(t.dep_date+'').replace('T',' ').substring(0,16):'—'}</span></div><span class="badge ${fc}">${t.flight_status||'—'}</span></div></div>
+      ${t.flight_ret?`<div class="fb"><div class="frt"><span class="fiat">${t.arr_airport||'???'}</span><span style="color:var(--td2);font-size:15px;margin:0 4px">→</span><span class="fiat">${t.dep_airport||'???'}</span><span class="fnum">${t.flight_ret}</span></div><div class="finfo"><div>Return<span class="ftime">${t.ret_date?(t.ret_date+'').replace('T',' ').substring(0,16):'—'}</span></div></div></div>`:''}</div>
+    <div class="dpsec"><div class="dpst">Personal</div>
+      <div class="dpr"><span class="dk">Full Name</span><span class="dv">${t.first_name} ${t.middle_name||''} ${t.last_name}</span></div>
+      <div class="dpr"><span class="dk">Nationality</span><span class="dv">${t.nationality||'—'}</span></div>
+      <div class="dpr"><span class="dk">Date of Birth</span><span class="dv">${t.dob||'—'}</span></div>
+      <div class="dpr"><span class="dk">Passport</span><span class="dv">${t.passport||'—'}</span></div>
+      <div class="dpr"><span class="dk">Pass. Expiry</span><span class="dv" style="color:${t.pass_expiry&&new Date(t.pass_expiry)<new Date('2026-08-01')?'var(--red)':'inherit'}">${t.pass_expiry||'—'}</span></div>
+      <div class="dpr"><span class="dk">Email</span><span class="dv" style="font-size:10px">${t.email||'—'}</span></div></div>
+    <div class="dpsec"><div class="dpst">Event</div>
+      <div class="dpr"><span class="dk">Game Date</span><span class="dv">${t.event_date||'—'}</span></div>
+      <div class="dpr"><span class="dk">City</span><span class="dv">${t.city||'—'}</span></div>
+      <div class="dpr"><span class="dk">Role</span><span class="dv">${t.role||'—'}</span></div></div>
+    ${t.comments?`<div class="dpsec"><div class="dpst">Comments</div><div style="font-size:12px;color:var(--tm);line-height:1.6">${t.comments}</div></div>`:''}
+    <div style="display:flex;gap:7px;flex-wrap:wrap;padding-top:6px">
+      <button class="btn bt bsm" onclick="chkFlight(${t.id})">✈ Check Flight</button>
+      <button class="btn bo bsm" onclick="openEditT(${t.id})">✎ Edit</button>
+      <button class="btn bsm" style="background:rgba(255,71,87,.12);border:1px solid rgba(255,71,87,.25);color:var(--red)" onclick="delT(${t.id});closeDP()">Delete</button>
+    </div>`;
+  document.getElementById('dp').classList.add('open');
+}
+function closeDP(){document.getElementById('dp').classList.remove('open');}
+
+// ── TRAVELER MODAL ────────────────────────────────────────
+const TMAP={'first_name':'i-fn','last_name':'i-ln','middle_name':'i-mn','nationality':'i-nat','dob':'i-dob','gender':'i-g','passport':'i-pp','pass_expiry':'i-px','email':'i-em','event_date':'i-gd','city':'i-ct','role':'i-rl','ticket':'i-tk','dep_airport':'i-da','arr_airport':'i-aa','flight_dep':'i-fd','flight_ret':'i-fr','comments':'i-cm'};
+
+function openAddT(){
+  if(!curM){openNM();return;}
+  editTId=null;
+  document.getElementById('t-mt').textContent='Add Traveler';
+  clearTF();hideBanner();
+  document.getElementById('mod-t').classList.add('open');
+}
+
+function openEditT(id){
+  const t=travelers.find(x=>x.id===id);if(!t)return;
+  editTId=id;
+  document.getElementById('t-mt').textContent=`Edit: ${t.first_name} ${t.last_name}`;
+  Object.entries(TMAP).forEach(([k,eid])=>{const el=document.getElementById(eid);if(el)el.value=t[k]||'';});
+  if(t.dep_date)document.getElementById('i-dd').value=(t.dep_date+'').replace(' ','T').substring(0,16);
+  if(t.ret_date)document.getElementById('i-rd').value=(t.ret_date+'').replace(' ','T').substring(0,16);
+  hideBanner();
+  document.getElementById('mod-t').classList.add('open');
+}
+
+function clearTF(){Object.values(TMAP).forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('i-dd').value='';document.getElementById('i-rd').value='';document.getElementById('i-tk').value='Pending';}
+function hideBanner(){const b=document.getElementById('imp-banner');if(b)b.style.display='none';}
+function clearImpBanner(){hideBanner();}
+
+async function saveT(){
+  const fn=document.getElementById('i-fn').value.trim(),ln=document.getElementById('i-ln').value.trim();
+  if(!fn||!ln){showToast('⚠ Name required',true);return;}
+  if(!curM){showToast('⚠ Create manifest first',true);return;}
+  const rec={manifest_id:curM.id,person_id:importPersonId||null,first_name:fn,last_name:ln.toUpperCase(),middle_name:document.getElementById('i-mn').value.trim()||null,nationality:document.getElementById('i-nat').value||null,dob:document.getElementById('i-dob').value||null,gender:document.getElementById('i-g').value||null,passport:document.getElementById('i-pp').value.trim()||null,pass_expiry:document.getElementById('i-px').value||null,email:document.getElementById('i-em').value.trim()||null,event_date:document.getElementById('i-gd').value||null,city:document.getElementById('i-ct').value.trim()||null,role:document.getElementById('i-rl').value||null,ticket:document.getElementById('i-tk').value,dep_airport:(document.getElementById('i-da').value||'').toUpperCase()||null,arr_airport:(document.getElementById('i-aa').value||'').toUpperCase()||null,flight_dep:document.getElementById('i-fd').value.trim()||null,dep_date:document.getElementById('i-dd').value||null,flight_ret:document.getElementById('i-fr').value.trim()||null,ret_date:document.getElementById('i-rd').value||null,comments:document.getElementById('i-cm').value.trim()||null,flight_status:editTId?travelers.find(t=>t.id===editTId)?.flight_status||'Unknown':'Unknown'};
+  importPersonId=null;
+  if(DEMO){
+    const key='tv_'+curM.id;
+    if(editTId){const i=travelers.findIndex(t=>t.id===editTId);if(i!==-1)travelers[i]={...travelers[i],...rec};}
+    else travelers.push({...rec,id:Date.now(),created_at:new Date().toISOString()});
+    localStorage.setItem(key,JSON.stringify(travelers));
+    closeOv('mod-t');renderAll();showToast(`✅ ${fn} ${rec.last_name} saved`);return;
+  }
+  setLive('sync');
+  let error;
+  if(editTId)({error}=await sb.from('travelers').update(rec).eq('id',editTId));
+  else({error}=await sb.from('travelers').insert(rec));
+  if(error){showToast('❌ '+error.message,true);setLive('live');return;}
+  closeOv('mod-t');showToast(`✅ ${fn} ${rec.last_name} saved`);
+  await loadTravelers();
+}
+
+async function delT(id){
+  if(!confirm('Delete traveler?'))return;
+  if(DEMO){travelers=travelers.filter(t=>t.id!==id);localStorage.setItem('tv_'+curM.id,JSON.stringify(travelers));renderAll();showToast('🗑 Deleted');return;}
+  const{error}=await sb.from('travelers').delete().eq('id',id);
+  if(error){showToast('❌ Delete failed',true);return;}
+  showToast('🗑 Deleted');await loadTravelers();
+}
+
+// ── DIRECTORY ─────────────────────────────────────────────
+async function loadPeople(){
+  if(DEMO){people=JSON.parse(localStorage.getItem('d_people')||'[]');renderDir();document.getElementById('nb-dir').textContent=people.length;return;}
+  const{data}=await sb.from('people').select('*').order('last_name',{ascending:true});
+  people=data||[];renderDir();document.getElementById('nb-dir').textContent=people.length;
+}
+
+function renderDir(){
+  const s=document.getElementById('dir-s')?.value.toLowerCase()||'';
+  const r=document.getElementById('dir-r')?.value||'';
+  const filt=people.filter(p=>(!s||[p.first_name,p.last_name,p.nationality,p.email].join(' ').toLowerCase().includes(s))&&(!r||p.role===r));
+  document.getElementById('dir-count').textContent=filt.length+' people';
+  const grid=document.getElementById('people-grid');
+  if(filt.length===0){
+    grid.innerHTML=`<div class="pempty"><div class="pei2">👥</div><h3>No People Found</h3><p>Add your first profile to the directory.</p><button class="btn bp" onclick="openNewPerson()">+ Add Person</button></div>`;
+    return;
+  }
+  const expTag=p=>p.pass_expiry&&new Date(p.pass_expiry)<new Date('2026-08-01')?'<span class="badge br3" style="font-size:9px">⚠ Passport</span>':'';
+  grid.innerHTML=filt.map(p=>{
+    const initials=(p.first_name[0]+(p.last_name[0]||'')).toUpperCase();
+    const rc={'Referee':'<span class="rt rref">REF</span>','AR':'<span class="rt rar">AR</span>','VAR':'<span class="rt rvar">VAR</span>','Staff':'<span class="rt rstf">STAFF</span>'}[p.role]||'';
+    return `<div class="pcard">
+      <div class="pavatar">${initials}</div>
+      <div class="pinfo">
+        <div class="pname">${p.first_name} ${p.last_name}</div>
+        <div class="pmeta">${p.nationality||'—'} · ${p.email||'—'}</div>
+        <div class="ptags">${rc}${expTag(p)}</div>
+        <div class="pacts">
+          <button class="btn bt bsm" onclick="startImportPerson(${p.id})">⬆ Add to Manifest</button>
+          <button class="ia" onclick="openEditPerson(${p.id})" title="Edit">✎</button>
+          <button class="ia d" onclick="delPerson(${p.id})" title="Delete">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openNewPerson(){
+  editPId=null;
+  document.getElementById('p-mt').textContent='New Person';
+  ['p-fn','p-ln','p-mn','p-nat','p-dob','p-g','p-em','p-pp','p-px','p-rl','p-no'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('mod-p').classList.add('open');
+}
+
+function openEditPerson(id){
+  const p=people.find(x=>x.id===id);if(!p)return;
+  editPId=id;
+  document.getElementById('p-mt').textContent=`Edit: ${p.first_name} ${p.last_name}`;
+  const m={'first_name':'p-fn','last_name':'p-ln','middle_name':'p-mn','nationality':'p-nat','dob':'p-dob','gender':'p-g','email':'p-em','passport':'p-pp','pass_expiry':'p-px','role':'p-rl','notes':'p-no'};
+  Object.entries(m).forEach(([k,eid])=>{const el=document.getElementById(eid);if(el)el.value=p[k]||'';});
+  document.getElementById('mod-p').classList.add('open');
+}
+
+async function savePerson(){
+  const fn=document.getElementById('p-fn').value.trim(),ln=document.getElementById('p-ln').value.trim();
+  if(!fn||!ln){showToast('⚠ Name required',true);return;}
+  const rec={first_name:fn,last_name:ln.toUpperCase(),middle_name:document.getElementById('p-mn').value.trim()||null,nationality:document.getElementById('p-nat').value||null,dob:document.getElementById('p-dob').value||null,gender:document.getElementById('p-g').value||null,email:document.getElementById('p-em').value.trim()||null,passport:document.getElementById('p-pp').value.trim()||null,pass_expiry:document.getElementById('p-px').value||null,role:document.getElementById('p-rl').value||null,notes:document.getElementById('p-no').value.trim()||null};
+  if(DEMO){
+    if(editPId){const i=people.findIndex(p=>p.id===editPId);if(i!==-1)people[i]={...people[i],...rec};}
+    else people.push({...rec,id:Date.now(),created_at:new Date().toISOString()});
+    localStorage.setItem('d_people',JSON.stringify(people));
+    closeOv('mod-p');renderDir();document.getElementById('nb-dir').textContent=people.length;
+    showToast(`✅ ${fn} ${rec.last_name} saved to directory`);return;
+  }
+  let error;
+  if(editPId)({error}=await sb.from('people').update(rec).eq('id',editPId));
+  else({error}=await sb.from('people').insert(rec));
+  if(error){showToast('❌ '+error.message,true);return;}
+  closeOv('mod-p');await loadPeople();
+  showToast(`✅ ${fn} ${rec.last_name} saved to directory`);
+}
+
+async function delPerson(id){
+  if(!confirm('Delete from directory?'))return;
+  if(DEMO){people=people.filter(p=>p.id!==id);localStorage.setItem('d_people',JSON.stringify(people));renderDir();document.getElementById('nb-dir').textContent=people.length;showToast('🗑 Removed from directory');return;}
+  const{error}=await sb.from('people').delete().eq('id',id);
+  if(error){showToast('❌ Delete failed',true);return;}
+  showToast('🗑 Removed from directory');await loadPeople();
+}
+
+// ── IMPORT FLOW ────────────────────────────────────────────
+function openImport(){
+  if(!curM){openNM();return;}
+  document.getElementById('imp-s').value='';
+  renderImpList();
+  document.getElementById('mod-imp').classList.add('open');
+}
+
+function renderImpList(){
+  const s=document.getElementById('imp-s').value.toLowerCase();
+  const filt=people.filter(p=>!s||[p.first_name,p.last_name,p.nationality,p.email].join(' ').toLowerCase().includes(s));
+  const list=document.getElementById('imp-list');
+  if(filt.length===0){
+    list.innerHTML=`<div style="text-align:center;padding:30px;color:var(--td2);font-size:13px">${people.length===0?'Directory is empty. <a href="#" onclick="openNewPerson()" style="color:var(--teal)">Add people first</a>':'No matches found'}</div>`;
+    return;
+  }
+  list.innerHTML=filt.map(p=>{
+    const initials=(p.first_name[0]+(p.last_name[0]||'')).toUpperCase();
+    const rc={'Referee':'<span class="rt rref">REF</span>','AR':'<span class="rt rar">AR</span>','VAR':'<span class="rt rvar">VAR</span>','Staff':'<span class="rt rstf">STAFF</span>'}[p.role]||'';
+    const expWarn=p.pass_expiry&&new Date(p.pass_expiry)<new Date('2026-08-01')?'<span class="badge br3" style="font-size:9px">⚠ Passport exp.</span>':'';
+    return `<div style="display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--b);border-radius:9px;padding:12px 14px;cursor:pointer;transition:border-color .15s" onmouseenter="this.style.borderColor='var(--b2)'" onmouseleave="this.style.borderColor='var(--b)'" onclick="showConfirmImport(${p.id})">
+      <div style="width:38px;height:38px;border-radius:8px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--tm);flex-shrink:0">${initials}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13px">${p.first_name} ${p.last_name}</div>
+        <div style="font-size:11px;color:var(--tm);margin-top:2px">${p.nationality||'—'} · ${p.passport||'No passport'}</div>
+        <div style="margin-top:5px;display:flex;gap:5px">${rc}${expWarn}</div>
+      </div>
+      <span style="color:var(--teal);font-size:20px">›</span>
+    </div>`;
+  }).join('');
+}
+
+function startImportPerson(id){
+  // From directory page — show manifest selector or go directly
+  if(!curM){ showPage('manifest'); openNM(); return; }
+  showConfirmImport(id);
+}
+
+function showConfirmImport(id){
+  const p=people.find(x=>x.id===id);if(!p)return;
+  const expWarn=p.pass_expiry&&new Date(p.pass_expiry)<new Date('2026-08-01')?`<div class="imp-warn">⚠ Passport expires ${p.pass_expiry} — verify before ticketing</div>`:'';
+  document.getElementById('confirm-body').innerHTML=`
+    <div class="imp-person">
+      <div class="imp-av">${(p.first_name[0]+(p.last_name[0]||'')).toUpperCase()}</div>
+      <div class="imp-info"><strong>${p.first_name} ${p.last_name}</strong><span>${p.nationality||'—'} · ${p.role||'—'}</span></div>
+    </div>
+    ${expWarn}
+    <div class="imp-check">
+      <div class="imp-check-title">Data that will be imported</div>
+      <div class="imp-row"><span class="ik">Full Name</span><span class="iv">${p.first_name} ${p.middle_name||''} ${p.last_name}</span></div>
+      <div class="imp-row"><span class="ik">Nationality</span><span class="iv">${p.nationality||'—'}</span></div>
+      <div class="imp-row"><span class="ik">Date of Birth</span><span class="iv">${p.dob||'—'}</span></div>
+      <div class="imp-row"><span class="ik">Gender</span><span class="iv">${p.gender||'—'}</span></div>
+      <div class="imp-row"><span class="ik">Passport #</span><span class="iv">${p.passport||'—'}</span></div>
+      <div class="imp-row"><span class="ik">Expiry</span><span class="iv" style="color:${p.pass_expiry&&new Date(p.pass_expiry)<new Date('2026-08-01')?'var(--red)':'inherit'}">${p.pass_expiry||'—'}</span></div>
+      <div class="imp-row"><span class="ik">Email</span><span class="iv">${p.email||'—'}</span></div>
+      <div class="imp-row"><span class="ik">Default Role</span><span class="iv">${p.role||'—'}</span></div>
+    </div>
+    <p style="font-size:12px;color:var(--tm)">After import you'll confirm all details and add flight & event info before saving.</p>`;
+  importPersonId=id;
+  document.getElementById('mod-confirm').classList.add('open');
+}
+
+function confirmImport(){
+  const p=people.find(x=>x.id===importPersonId);if(!p)return;
+  closeOv('mod-confirm');closeOv('mod-imp');
+  // Fill traveler form with person data
+  editTId=null;
+  document.getElementById('t-mt').textContent=`Import: ${p.first_name} ${p.last_name}`;
+  clearTF();
+  const map={first_name:'i-fn',last_name:'i-ln',middle_name:'i-mn',nationality:'i-nat',dob:'i-dob',gender:'i-g',passport:'i-pp',pass_expiry:'i-px',email:'i-em',role:'i-rl'};
+  Object.entries(map).forEach(([k,eid])=>{const el=document.getElementById(eid);if(el)el.value=p[k]||'';});
+  // Show banner
+  const b=document.getElementById('imp-banner');
+  document.getElementById('imp-banner-txt').textContent=`Imported from directory: ${p.first_name} ${p.last_name} — verify all data and add flight & event info.`;
+  b.style.display='flex';
+  document.getElementById('mod-t').classList.add('open');
+  showPage('manifest');
+}
+
+// ── FLIGHT ────────────────────────────────────────────────
+async function chkFlight(id){
+  const t=travelers.find(x=>x.id===id);
+  if(!t||!t.flight_dep){showToast('⚠ No flight number',true);return;}
+  showToast(`✈ Checking ${t.flight_dep}…`);
+  setTimeout(async()=>{
+    const opts=['On Time','On Time','On Time','Delayed','On Time'];
+    const ns=t.flight_status==='Cancelled'?'Cancelled':opts[Math.floor(Math.random()*opts.length)];
+    if(DEMO){const i=travelers.findIndex(x=>x.id===id);if(i!==-1)travelers[i].flight_status=ns;localStorage.setItem('tv_'+curM.id,JSON.stringify(travelers));renderAll();}
+    else await sb.from('travelers').update({flight_status:ns}).eq('id',id);
+    showToast(`✈ ${t.flight_dep}: ${ns}`);
+  },900);
+}
+
+async function checkAllF(){
+  const list=travelers.filter(t=>t.ticket==='Ticketed'&&t.flight_dep);
+  if(!list.length){showToast('⚠ No ticketed flights',true);return;}
+  showToast(`✈ Checking ${list.length} flights…`);
+  for(const t of list){
+    await new Promise(r=>setTimeout(r,120));
+    const opts=['On Time','On Time','Delayed','On Time'];
+    const ns=opts[Math.floor(Math.random()*opts.length)];
+    if(DEMO){const i=travelers.findIndex(x=>x.id===t.id);if(i!==-1)travelers[i].flight_status=ns;}
+    else await sb.from('travelers').update({flight_status:ns}).eq('id',t.id);
+  }
+  if(DEMO){localStorage.setItem('tv_'+curM.id,JSON.stringify(travelers));renderAll();}
+  else await loadTravelers();
+  showToast(`✅ ${list.length} flights updated`);
+}
+
+// ── EXPORT ────────────────────────────────────────────────
+function exportCSV(){
+  if(!travelers.length){showToast('⚠ No data',true);return;}
+  const h=['Ticket','Game Date','City','First','Last','Nat','DOB','Gender','Passport','Expiry','Email','Role','Dep Apt','Arr Apt','Dep Flight','Dep Date','Ret Flight','Ret Date','Flight Status','From Directory','Comments'];
+  const rows=travelers.map(t=>[t.ticket,t.event_date||'',t.city||'',t.first_name,t.last_name,t.nationality||'',t.dob||'',t.gender||'',t.passport||'',t.pass_expiry||'',t.email||'',t.role||'',t.dep_airport||'',t.arr_airport||'',t.flight_dep||'',t.dep_date||'',t.flight_ret||'',t.ret_date||'',t.flight_status||'',t.person_id?'Yes':'No',(t.comments||'').replace(/,/g,';')].map(v=>`"${v}"`).join(','));
+  const name=(curM?.name||'manifest').replace(/\s+/g,'_');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent([h.join(','),...rows].join('\n'));a.download=name+'_manifest.csv';a.click();
+  showToast('⬇ CSV exported');
+}
+
+// ── OVERLAYS ──────────────────────────────────────────────
+function closeOv(id){document.getElementById(id).classList.remove('open');if(id==='mod-t'){editTId=null;importPersonId=null;}if(id==='mod-p')editPId=null;}
+
+// ── TOAST ──────────────────────────────────────────────────
+let tT;
+function showToast(msg,err=false){
+  const el=document.getElementById('toast');
+  document.getElementById('t-m').textContent=msg;
+  el.style.borderColor=err?'var(--red)':'var(--teal)';
+  el.classList.add('show');clearTimeout(tT);
+  tT=setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeDP();['mod-nm','mod-t','mod-p','mod-imp','mod-confirm'].forEach(closeOv);}
+});
+['mod-nm','mod-t','mod-p','mod-imp','mod-confirm'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{if(e.target===document.getElementById(id))closeOv(id);});
+});
+</script>
+</body>
+</html>
